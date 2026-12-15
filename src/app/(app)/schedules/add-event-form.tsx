@@ -2,7 +2,13 @@
 
 import { useActionState, useEffect, useRef } from "react";
 import { addEventAction, type FormState } from "./actions";
-import { EVENT_FIELDS, STATUSES, STATUS_HEADER, type EventField } from "./events";
+import {
+  EVENT_FIELDS,
+  EVENT_NOTES_MAX,
+  STATUSES,
+  STATUS_HEADER,
+  type EventField,
+} from "./events";
 import { sportLabel } from "../teams/divisions";
 
 const initialState: FormState = {};
@@ -100,6 +106,16 @@ export default function AddEventForm({
               </option>
             ))}
           </select>
+        </div>
+
+        <div className="field sched-field-wide">
+          <label htmlFor="event-notes">Notes</label>
+          <textarea
+            id="event-notes"
+            name="notes"
+            maxLength={EVENT_NOTES_MAX}
+            placeholder="Hotel block, gate fee, field address, who's driving…"
+          />
         </div>
       </div>
 

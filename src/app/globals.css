@@ -5619,6 +5619,149 @@ body {
   border: 1px solid var(--status-ok-border-soft);
 }
 
+/* ---- Event notes ---- */
+
+/* "Notes" toggle in a schedule row's actions, between Groups and Edit. Neutral
+   like Move — notes change nothing about the event — with an accent dot when
+   the event already has some. */
+.row-notes {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--text-muted);
+  background: transparent;
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: color 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+}
+
+.row-notes:hover,
+.row-notes.is-open {
+  color: var(--text);
+  border-color: var(--accent-outline-hover-border);
+}
+
+.row-notes.is-open {
+  background: var(--accent-outline-hover-bg);
+}
+
+.row-notes-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+/* One line of the notes under the event name. A button so clicking it opens
+   the panel; styled as quiet text, clipped to one line. */
+.sched-note-preview {
+  display: block;
+  max-width: 260px;
+  margin-top: 2px;
+  padding: 0;
+  font: inherit;
+  font-size: var(--text-xs);
+  font-weight: 400;
+  text-align: left;
+  color: var(--text-muted);
+  background: none;
+  border: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.sched-note-preview:hover {
+  color: var(--accent-text);
+  text-decoration: underline;
+}
+
+/* Notes get the full width of the add/edit field grid. */
+.sched-field-wide {
+  grid-column: 1 / -1;
+}
+
+/* The expandable Notes panel row under an event. */
+.notes-row > td {
+  padding: 0;
+  background: var(--edit-row-bg);
+}
+
+.notes-panel {
+  padding: var(--space-4);
+  border-left: 3px solid var(--accent);
+}
+
+.notes-panel-head {
+  display: block;
+  margin-bottom: 8px;
+  font-size: var(--text-base);
+  color: var(--text-muted);
+}
+
+.notes-panel-head strong {
+  color: var(--text);
+}
+
+.notes-panel-input {
+  display: block;
+  width: 100%;
+  max-width: 760px;
+  min-height: 96px;
+  padding: var(--control-pad-y) var(--control-pad-x);
+  font-family: inherit;
+  font-size: var(--text-base);
+  line-height: 1.45;
+  color: var(--text);
+  background: var(--field-bg);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-sm);
+  outline: none;
+  resize: vertical;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.notes-panel-input::placeholder {
+  color: var(--text-placeholder);
+}
+
+.notes-panel-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+.notes-panel-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  margin-top: var(--space-3);
+}
+
+.notes-panel-actions .btn {
+  width: auto;
+  padding: var(--btn-pad-y) var(--btn-pad-x);
+}
+
+.notes-panel-count {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.notes-panel-saved {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--status-ok-text);
+}
+
 /* The expandable Groups panel row under an event. */
 .groups-row > td {
   padding: 0;

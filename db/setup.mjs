@@ -409,6 +409,7 @@ async function main() {
                         CHECK (payment_type IN ('cash', 'check', 'venmo', 'credit', 'other')),
       check_number    VARCHAR(40),
       paid_on         DATE,
+      notes           TEXT,
       status          VARCHAR(32)   NOT NULL DEFAULT 'registered'
                         CHECK (status IN ('registered', 'payment_requested', 'paid',
                                           'waitlisted', 'rainout', 'refund')),
@@ -455,6 +456,11 @@ async function main() {
       ADD CONSTRAINT schedule_events_payment_type_check
       CHECK (payment_type IN ('cash', 'check', 'venmo', 'credit', 'other'))
   `;
+
+  // Backfill the free-text notes column on databases that created
+  // `schedule_events` before it existed. Nullable, so existing events simply
+  // have no notes.
+  await sql`ALTER TABLE schedule_events ADD COLUMN IF NOT EXISTS notes TEXT`;
 
   // Event groups (playing-time rotation): which roster players attend a given
   // tournament. Only deviations from the default are stored — a player attends

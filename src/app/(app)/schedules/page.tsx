@@ -99,6 +99,7 @@ export default async function SchedulesPage({
             e.payment_type,
             e.check_number,
             e.paid_on::text AS paid_on,
+            e.notes,
             e.status
           FROM schedule_events e
           JOIN teams t ON t.id = e.team_id
