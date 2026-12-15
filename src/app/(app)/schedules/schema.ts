@@ -53,6 +53,7 @@ async function provision(): Promise<void> {
                         CHECK (payment_type IN ('cash', 'check', 'venmo', 'credit', 'other')),
       check_number    VARCHAR(40),
       paid_on         DATE,
+      notes           TEXT,
       status          VARCHAR(32)   NOT NULL DEFAULT 'registered'
                         CHECK (status IN ('registered', 'payment_requested', 'paid',
                                           'waitlisted', 'rainout', 'refund')),
@@ -98,6 +99,11 @@ async function provision(): Promise<void> {
       ADD CONSTRAINT schedule_events_payment_type_check
       CHECK (payment_type IN ('cash', 'check', 'venmo', 'credit', 'other'))
   `;
+
+  // Free-text notes on an event (hotel block, gate fee, who's driving…).
+  // Nullable and idempotent, so a database whose schedule_events predates it
+  // picks it up on the next cold start, mirroring db/setup.mjs.
+  await db`ALTER TABLE schedule_events ADD COLUMN IF NOT EXISTS notes TEXT`;
 
   // Event groups (playing-time rotation). One row per (event, player) that has
   // been explicitly decided; a player is attending an event unless a row marks

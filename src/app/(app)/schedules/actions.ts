@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { sql } from "@/lib/db";
 import { getSession } from "@/lib/session";
 import {
+  EVENT_NOTES_MAX,
   groupBaseline,
   isEventPaymentType,
   isEventStatus,
@@ -57,6 +58,16 @@ function paymentType(formData: FormData): string | null {
   return isEventPaymentType(raw) ? raw : null;
 }
 
+// Free-text notes. Line breaks are kept (normalised to \n), blank stores NULL,
+// and anything past the cap is cut rather than rejected so a long paste still
+// saves.
+function cleanNotes(raw: unknown): string | null {
+  const value = String(raw ?? "")
+    .replace(/\r\n?/g, "\n")
+    .trim();
+  return value === "" ? null : value.slice(0, EVENT_NOTES_MAX);
+}
+
 // --- add an event/tournament to a team -------------------------------------
 
 export async function addEventAction(
@@ -86,7 +97,7 @@ export async function addEventAction(
     await sql()`
       INSERT INTO schedule_events (
         team_id, event_host, event_date, event_end_date, event_name, location,
-        cost, payment_type, check_number, paid_on, status
+        cost, payment_type, check_number, paid_on, notes, status
       ) VALUES (
         ${teamId},
         ${text(formData, "event_host")},
@@ -98,6 +109,7 @@ export async function addEventAction(
         ${paymentType(formData)},
         ${text(formData, "check_number")},
         ${isoDate(formData, "paid_on")},
+        ${cleanNotes(formData.get("notes"))},
         ${status}
       )
     `;
@@ -142,6 +154,7 @@ export async function updateEventAction(
         payment_type   = ${paymentType(formData)},
         check_number   = ${text(formData, "check_number")},
         paid_on        = ${isoDate(formData, "paid_on")},
+        notes          = ${cleanNotes(formData.get("notes"))},
         status         = ${status},
         updated_at     = now()
       WHERE id = ${eventId}
@@ -184,6 +197,46 @@ export async function updateStatusAction(input: {
   `;
 
   revalidateScheduleAndBudget();
+}
+
+// --- notes (inline panel) --------------------------------------------------
+//
+// Saves just an event's notes from the Notes panel under its row, so jotting
+// something down doesn't mean opening the whole edit form. Called with typed
+// args for the same reason as the status dropdown: a <form action> would reset
+// the textarea once the action resolved. Notes don't touch cost, so only the
+// Schedules tab needs refreshing.
+
+export async function updateEventNotesAction(input: {
+  eventId: number;
+  notes: string;
+}): Promise<FormState> {
+  const session = await getSession();
+  if (!session) return { error: "Your session has expired. Please sign in again." };
+
+  const eventId = Number(input?.eventId);
+  if (!Number.isFinite(eventId)) return { error: "Missing event." };
+
+  try {
+    await ensureSchedulesSchema();
+
+    // Scope the update to an event whose team belongs to this company.
+    const updated = await sql()`
+      UPDATE schedule_events SET
+        notes      = ${cleanNotes(input?.notes)},
+        updated_at = now()
+      WHERE id = ${eventId}
+        AND team_id IN (SELECT id FROM teams WHERE company_id = ${session.companyId})
+      RETURNING id
+    `;
+    if (updated.length === 0) return { error: "That event no longer exists." };
+  } catch (err) {
+    console.error("updateEventNotes error:", err);
+    return { error: "Could not save the notes. Please try again." };
+  }
+
+  revalidatePath("/schedules");
+  return { ok: true };
 }
 
 // --- delete an event -------------------------------------------------------

@@ -11,9 +11,11 @@ import {
 } from "./actions";
 import ConfirmButton from "../teams/confirm-button";
 import GroupsPanel from "./groups-panel";
+import NotesPanel from "./notes-panel";
 import StatusSelect from "./status-select";
 import {
   EVENT_FIELDS,
+  EVENT_NOTES_MAX,
   STATUSES,
   STATUS_HEADER,
   eventCostCounts,
@@ -29,6 +31,12 @@ import {
 
 const initialState: FormState = {};
 const COL_SPAN = EVENT_FIELDS.length + 2; // event fields + status + actions
+
+// First line of an event's notes, for the one-line preview under its name.
+function notesPreview(notes: string | null): string | null {
+  const first = notes?.split("\n").find((line) => line.trim() !== "");
+  return first ? first.trim() : null;
+}
 
 function displayValue(field: EventField, value: string | null): string {
   if (value == null || value === "") return "—";
@@ -113,6 +121,7 @@ export default function EventRow({
 }) {
   const [editing, setEditing] = useState(false);
   const [groupsOpen, setGroupsOpen] = useState(false);
+  const [notesOpen, setNotesOpen] = useState(false);
   // Which standing groups play this event (optimistic). Seeded from the server;
   // toggling a group re-derives who's attending on the spot.
   const [selected, setSelected] = useState<Set<number>>(
@@ -284,6 +293,17 @@ export default function EventRow({
                   ))}
                 </select>
               </div>
+
+              <div className="field sched-field-wide">
+                <label htmlFor={`edit-${event.id}-notes`}>Notes</label>
+                <textarea
+                  id={`edit-${event.id}-notes`}
+                  name="notes"
+                  defaultValue={event.notes ?? ""}
+                  maxLength={EVENT_NOTES_MAX}
+                  placeholder="Hotel block, gate fee, field address, who's driving…"
+                />
+              </div>
             </div>
 
             <div className="player-form-actions">
@@ -309,6 +329,9 @@ export default function EventRow({
       </tr>
     );
   }
+
+  const hasNotes = Boolean(event.notes && event.notes.trim() !== "");
+  const preview = notesPreview(event.notes);
 
   const displayRow = (
     <tr>
@@ -339,6 +362,18 @@ export default function EventRow({
             ) : (
               displayValue(f, raw)
             )}
+            {f.key === "event_name" && preview ? (
+              // One line of the notes under the name, so a row's notes are
+              // visible without opening anything. Clicking it opens the panel.
+              <button
+                type="button"
+                className="sched-note-preview"
+                onClick={() => setNotesOpen(true)}
+                title={event.notes ?? undefined}
+              >
+                {preview}
+              </button>
+            ) : null}
           </td>
         );
       })}
@@ -362,6 +397,18 @@ export default function EventRow({
           </button>
           <button
             type="button"
+            className={`row-notes${notesOpen ? " is-open" : ""}`}
+            onClick={() => setNotesOpen((v) => !v)}
+            aria-expanded={notesOpen}
+            title={hasNotes ? "View or edit notes" : "Add notes"}
+          >
+            Notes
+            {hasNotes ? (
+              <span className="row-notes-dot" aria-label="(has notes)" />
+            ) : null}
+          </button>
+          <button
+            type="button"
             className="row-edit"
             onClick={() => setEditing(true)}
           >
@@ -380,27 +427,42 @@ export default function EventRow({
     </tr>
   );
 
-  if (!groupsOpen) return displayRow;
+  if (!groupsOpen && !notesOpen) return displayRow;
 
-  // Expanded: the event row followed by a full-width Groups panel row.
+  // Expanded: the event row followed by full-width panel rows — Notes first
+  // (short), then Groups — so both can be open at once.
   return (
     <>
       {displayRow}
-      <tr className="groups-row">
-        <td colSpan={COL_SPAN}>
-          <GroupsPanel
-            players={playerViews}
-            groupCount={groupCount}
-            groupSizes={groupSizes}
-            selectedGroups={selected}
-            division={division}
-            seasonYear={seasonYear}
-            onToggleGroup={toggleGroup}
-            onToggle={toggleAttendance}
-            onSetAll={setAllAttendance}
-          />
-        </td>
-      </tr>
+      {notesOpen ? (
+        <tr className="notes-row">
+          <td colSpan={COL_SPAN}>
+            <NotesPanel
+              eventId={event.id}
+              eventName={event.event_name}
+              notes={event.notes}
+              onClose={() => setNotesOpen(false)}
+            />
+          </td>
+        </tr>
+      ) : null}
+      {groupsOpen ? (
+        <tr className="groups-row">
+          <td colSpan={COL_SPAN}>
+            <GroupsPanel
+              players={playerViews}
+              groupCount={groupCount}
+              groupSizes={groupSizes}
+              selectedGroups={selected}
+              division={division}
+              seasonYear={seasonYear}
+              onToggleGroup={toggleGroup}
+              onToggle={toggleAttendance}
+              onSetAll={setAllAttendance}
+            />
+          </td>
+        </tr>
+      ) : null}
     </>
   );
 }

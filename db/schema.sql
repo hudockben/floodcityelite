@@ -250,6 +250,8 @@ CREATE TABLE IF NOT EXISTS schedule_events (
                       CHECK (payment_type IN ('cash', 'check', 'venmo', 'credit', 'other')),
     check_number    VARCHAR(40),
     paid_on         DATE,
+    -- Free-text notes on the event (hotel block, gate fee, who's driving…).
+    notes           TEXT,
     -- VARCHAR(32), not (16): 'payment_requested' is 17 characters.
     status          VARCHAR(32)   NOT NULL DEFAULT 'registered'
                       CHECK (status IN ('registered', 'payment_requested', 'paid',

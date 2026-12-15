@@ -136,6 +136,19 @@ export const EVENT_FIELDS: EventField[] = [
   { key: "paid_on", label: "Date Paid", type: "date", internal: true },
 ];
 
+// ---------------------------------------------------------------------------
+// Notes
+//
+// Free-text notes on an event — hotel block, gate fee, who's driving, what the
+// director said. Kept out of EVENT_FIELDS on purpose: those drive one table
+// column each, and a paragraph doesn't fit a column. Notes get their own
+// full-width box in the add/edit forms and an expandable panel under the row.
+// Club-internal, like the money columns, so the parent printout leaves them off.
+// ---------------------------------------------------------------------------
+
+// Matches the Hotels tab's notes cap: room for a real paragraph, not a novel.
+export const EVENT_NOTES_MAX = 2000;
+
 // The columns the parent-facing printout shows: everything except the
 // club-internal money ones. A printed schedule is handed to families, so it
 // stays to hosts, dates, locations and event names.
@@ -174,6 +187,7 @@ export type ScheduleEventRow = {
   payment_type: EventPaymentType | null;
   check_number: string | null;
   paid_on: string | null;
+  notes: string | null;
   status: EventStatus;
 };
 
