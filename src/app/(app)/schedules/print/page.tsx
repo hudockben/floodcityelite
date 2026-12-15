@@ -22,8 +22,15 @@ export const dynamic = "force-dynamic";
 // The printed schedule is parent-facing, so it deliberately leaves out every
 // money total and the registration status that the on-screen Schedules tab
 // shows. PARENT_EVENT_FIELDS drops the club-internal columns along with them —
-// the cost, and how, when and by which check the entry fee was paid.
+// the cost, and how, when and by which check the entry fee was paid. Each
+// event's notes print in a last column (see notesFor below).
 const PRINT_EVENT_FIELDS = PARENT_EVENT_FIELDS;
+
+// An event's notes as they print, or null when it has none.
+function notesFor(event: ScheduleEventRow): string | null {
+  const notes = event.notes?.trim();
+  return notes ? notes : null;
+}
 
 function firstParam(value: string | string[] | undefined): string | undefined {
   return Array.isArray(value) ? value[0] : value;
@@ -131,6 +138,7 @@ export default async function SchedulesPrintPage({
             e.payment_type,
             e.check_number,
             e.paid_on::text AS paid_on,
+            e.notes,
             e.status
           FROM schedule_events e
           JOIN teams t ON t.id = e.team_id
@@ -276,6 +284,9 @@ export default async function SchedulesPrintPage({
             {teams.map((t) => {
               const teamEvents = eventsByTeam.get(t.id) ?? [];
               const teamPlayers = playersByTeam.get(t.id) ?? [];
+              // Only give a team the Notes column when one of its events has
+              // notes, so a team with none doesn't print a column of dashes.
+              const showNotes = teamEvents.some((e) => notesFor(e) != null);
               return (
                 <section className="print-team" key={t.id}>
                   <div className="print-team-head">
@@ -302,6 +313,9 @@ export default async function SchedulesPrintPage({
                             {PRINT_EVENT_FIELDS.map((f) => (
                               <th key={f.key}>{f.label}</th>
                             ))}
+                            {showNotes ? (
+                              <th className="col-notes">Notes</th>
+                            ) : null}
                           </tr>
                         </thead>
                         <tbody>
@@ -311,12 +325,21 @@ export default async function SchedulesPrintPage({
                                 <td
                                   key={f.key}
                                   className={
-                                    f.key === "event_name" ? "col-name" : undefined
+                                    f.key === "event_name"
+                                      ? "col-name"
+                                      : f.type === "date"
+                                        ? "col-date"
+                                        : undefined
                                   }
                                 >
                                   {cellValue(f, e)}
                                 </td>
                               ))}
+                              {showNotes ? (
+                                <td className="col-notes">
+                                  {notesFor(e) ?? "—"}
+                                </td>
+                              ) : null}
                             </tr>
                           ))}
                         </tbody>

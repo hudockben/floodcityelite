@@ -143,7 +143,7 @@ export const EVENT_FIELDS: EventField[] = [
 // director said. Kept out of EVENT_FIELDS on purpose: those drive one table
 // column each, and a paragraph doesn't fit a column. Notes get their own
 // full-width box in the add/edit forms and an expandable panel under the row.
-// Club-internal, like the money columns, so the parent printout leaves them off.
+// The printed schedule shows them in a last column, line breaks kept.
 // ---------------------------------------------------------------------------
 
 // Matches the Hotels tab's notes cap: room for a real paragraph, not a novel.
