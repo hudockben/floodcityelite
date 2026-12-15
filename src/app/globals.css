@@ -4797,6 +4797,23 @@ body {
   color: var(--print-ink-strong);
 }
 
+/* A date stays on one line ("Sep 19, 2026") even with a Notes column taking
+   up room beside it. */
+.print-sched .col-date {
+  white-space: nowrap;
+}
+
+/* Event notes: the widest column, keeping the line breaks typed into them. */
+.print-sched .col-notes {
+  width: 30%;
+  white-space: pre-line;
+}
+
+.print-sched td.col-notes {
+  font-size: 0.78rem;
+  line-height: 1.35;
+}
+
 .print-sched tfoot td {
   border-bottom: none;
   border-top: 1.5px solid var(--print-rule);
